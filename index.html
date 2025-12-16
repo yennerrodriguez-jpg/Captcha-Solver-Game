@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Captcha Challenge Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      width: 320px;
+      text-align: center;
+    }
+    canvas {
+      border-radius: 8px;
+      background: #eaeaea;
+      margin-bottom: 12px;
+    }
+    input {
+      padding: 10px;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .status {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .score {
+      margin-top: 6px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Yenner's Captcha Challenge</h2>
+    <p>Solve the captcha to score points</p>
+    <canvas id="captcha" width="260" height="80"></canvas>
+    <input id="answer" placeholder="Enter captcha" />
+    <button onclick="checkCaptcha()">Submit</button>
+    <div class="status" id="status"></div>
+    <div class="score" id="score">Score: 0</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('captcha');
+    const ctx = canvas.getContext('2d');
+    let solution = '';
+    let score = 0;
+
+    function randomText() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let text = '';
+      for (let i = 0; i < 5; i++) {
+        text += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return text;
+    }
+
+    function drawCaptcha() {
+      solution = randomText();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Noise lines
+      for (let i = 0; i < 6; i++) {
+        ctx.strokeStyle = `rgba(0,0,0,0.${Math.floor(Math.random()*5)+2})`;
+        ctx.beginPath();
+        ctx.moveTo(Math.random()*260, Math.random()*80);
+        ctx.lineTo(Math.random()*260, Math.random()*80);
+        ctx.stroke();
+      }
+
+      // Text
+      ctx.font = '32px Arial';
+      for (let i = 0; i < solution.length; i++) {
+        ctx.save();
+        ctx.translate(40 + i * 40, 45);
+        ctx.rotate((Math.random() - 0.5) * 0.5);
+        ctx.fillStyle = '#111827';
+        ctx.fillText(solution[i], 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function checkCaptcha() {
+      const input = document.getElementById('answer').value.toUpperCase();
+      const status = document.getElementById('status');
+
+      if (input === solution) {
+        score++;
+        status.textContent = 'Correct! +1 point';
+        status.style.color = 'green';
+      } else {
+        status.textContent = 'Wrong captcha!';
+        status.style.color = 'red';
+      }
+
+      document.getElementById('score').textContent = 'Score: ' + score;
+      document.getElementById('answer').value = '';
+      drawCaptcha();
+    }
+
+    drawCaptcha();
+  </script>
+</body>
+</html>
